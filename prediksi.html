@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prediksi Kerusakan AI | KINE-TIRE</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = { darkMode: 'class', theme: { extend: { colors: { darkBg: '#0b0f1a', darkCard: '#0f172a' } } } }
+    </script>
+    <style>
+        body { font-family: 'Inter', sans-serif; transition: background-color 0.3s, color 0.3s; }
+        .sidebar-active { background: rgba(16, 185, 129, 0.1); color: #10b981; border-right: 3px solid #10b981; }
+        .glass-card { background: rgba(255, 255, 255, 0.8); backdrop-filter: blur(8px); border: 1px solid rgba(226, 232, 240, 0.8); }
+        .dark .glass-card { background: rgba(30, 41, 59, 0.7); border: 1px solid rgba(51, 65, 85, 0.5); }
+        .health-bar { height: 8px; border-radius: 4px; overflow: hidden; background: rgba(255, 255, 255, 0.1); }
+        .glow-emerald { box-shadow: 0 0 20px rgba(16, 185, 129, 0.3); }
+        .timeline-dot { width: 12px; height: 12px; border-radius: 50%; background: #10b981; position: relative; }
+        .timeline-dot::before { content: ''; position: absolute; inset: -4px; border: 2px solid rgba(16, 185, 129, 0.3); border-radius: 50%; animation: pulse 2s infinite; }
+        @keyframes pulse { 0% { transform: scale(1); opacity: 1; } 100% { transform: scale(2.5); opacity: 0; } }
+    </style>
+</head>
+<body class="bg-slate-50 dark:bg-darkBg text-slate-900 dark:text-slate-200 overflow-hidden">
+
+    <div class="flex h-screen overflow-hidden">
+        <!-- SIDEBAR -->
+        <aside class="w-72 bg-white dark:bg-darkCard border-r border-slate-200 dark:border-slate-800 flex flex-col">
+            <div class="p-8">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 bg-emerald-500 rounded-xl flex items-center justify-center text-white">
+                        <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2L4.5 20.29l.71.71L12 18l6.79 3 .71-.71z"/></svg>
+                    </div>
+                    <span class="text-xl font-black tracking-tighter text-slate-900 dark:text-white">KINE-TIRE</span>
+                </div>
+            </div>
+            <nav class="flex-1 px-4 space-y-2 overflow-y-auto">
+                <p class="px-4 text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest mb-4">Main Menu</p>
+                <a href="dashboard.html" class="flex items-center gap-4 px-4 py-3 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-400 font-medium">Dashboard</a>
+                <a href="titik.html" class="flex items-center gap-4 px-4 py-3 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-400 font-medium">Titik KINE-TIRE</a>
+                <a href="analisis.html" class="flex items-center gap-4 px-4 py-3 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-400 font-medium">Analisis Lalu Lintas</a>
+                <a href="prediksi.html" class="sidebar-active flex items-center gap-4 px-4 py-3 rounded-xl font-medium">Prediksi Kerusakan <span class="text-[8px] bg-yellow-500/20 text-yellow-500 px-1.5 py-0.5 rounded ml-1 font-bold">AI</span></a>
+            </nav>
+
+            <div class="p-6 bg-slate-50 dark:bg-slate-900/50 border-t border-slate-200 dark:border-slate-800">
+                <div class="p-4 bg-white dark:bg-[#1a2333] rounded-2xl border border-slate-200 dark:border-slate-700">
+                    <p class="text-xs font-bold text-slate-500 dark:text-slate-400 mb-2">STATUS SISTEM</p>
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-xs text-slate-600 dark:text-slate-300 font-medium">Unit Aktif</span>
+                        <span class="text-xs font-bold text-emerald-500">24/25</span>
+                    </div>
+                    <div class="w-full bg-slate-100 dark:bg-slate-800 rounded-full h-1.5">
+                        <div class="bg-emerald-500 h-1.5 rounded-full" style="width: 96%"></div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- MAIN CONTENT -->
+        <main class="flex-1 flex flex-col min-w-0 overflow-y-auto">
+            <header class="h-20 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between px-8 bg-white/80 dark:bg-darkBg/80 backdrop-blur-md sticky top-0 z-50">
+                <h1 class="text-xl font-bold text-slate-900 dark:text-white">AI Road Maintenance Predictor</h1>
+                <div class="flex items-center gap-4">
+                    <div class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/20">
+                        <span class="text-[10px] font-bold text-emerald-500 uppercase">AI Processor: Active</span>
+                    </div>
+                </div>
+            </header>
+
+            <div class="p-8 space-y-8">
+                <!-- AI Summary Card -->
+                <div class="glass-card p-10 rounded-[3rem] relative overflow-hidden group">
+                    <div class="absolute -top-24 -right-24 w-64 h-64 bg-emerald-500/10 rounded-full blur-[100px]"></div>
+                    <div class="relative z-10 grid md:grid-cols-2 gap-12 items-center">
+                        <div>
+                            <h2 class="text-3xl font-black text-slate-900 dark:text-white mb-4 leading-tight">Status Kesehatan Jalan Nasional</h2>
+                            <p class="text-slate-500 dark:text-slate-400 mb-8 leading-relaxed">AI kami menganalisis lebih dari 1.2M titik data per hari untuk memprediksi degradasi struktur jalan berdasarkan beban kumulatif (tonase).</p>
+                            <div class="space-y-6">
+                                <div>
+                                    <div class="flex justify-between mb-2">
+                                        <span class="text-sm font-bold text-slate-700 dark:text-slate-300">Average Road Health Index (RHI)</span>
+                                        <span class="text-sm font-black text-emerald-500">82/100</span>
+                                    </div>
+                                    <div class="health-bar bg-slate-200 dark:bg-slate-800"><div class="h-full bg-emerald-500 w-[82%] glow-emerald"></div></div>
+                                </div>
+                                <div class="grid grid-cols-2 gap-6">
+                                    <div class="p-4 bg-slate-100 dark:bg-slate-800/50 rounded-2xl border border-slate-200 dark:border-slate-700">
+                                        <p class="text-[10px] font-bold text-slate-500 uppercase mb-1">Total Tonnage (MTD)</p>
+                                        <p class="text-xl font-black text-slate-900 dark:text-white">1,450.2 <span class="text-xs font-medium">Tons</span></p>
+                                    </div>
+                                    <div class="p-4 bg-slate-100 dark:bg-slate-800/50 rounded-2xl border border-slate-200 dark:border-slate-700">
+                                        <p class="text-[10px] font-bold text-slate-500 uppercase mb-1">Preventive Action Need</p>
+                                        <p class="text-xl font-black text-yellow-500">Low</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="h-[350px]">
+                            <canvas id="tonnageChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Maintenance Forecast Row -->
+                <div class="grid lg:grid-cols-3 gap-8">
+                    <!-- Forecast Timeline -->
+                    <div class="lg:col-span-2 glass-card p-8 rounded-[2.5rem]">
+                        <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-8">AI Maintenance Forecast Timeline</h3>
+                        <div class="relative pl-12 space-y-12">
+                            <div class="absolute left-[17px] top-2 bottom-2 w-[2px] bg-slate-200 dark:bg-slate-800"></div>
+                            
+                            <div class="relative">
+                                <div class="absolute -left-[18px] timeline-dot"></div>
+                                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                                    <div>
+                                        <h4 class="text-sm font-bold text-slate-900 dark:text-white">Inspeksi Rutin Sensor (WIM)</h4>
+                                        <p class="text-xs text-slate-500 mt-1">Estimasi Degradasi: 2%</p>
+                                    </div>
+                                    <span class="text-[10px] font-black text-emerald-500 px-3 py-1 bg-emerald-500/10 rounded-full">MEI 2026 (Jadwal)</span>
+                                </div>
+                            </div>
+
+                            <div class="relative opacity-60">
+                                <div class="absolute -left-[18px] w-3 h-3 rounded-full bg-slate-400"></div>
+                                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                                    <div>
+                                        <h4 class="text-sm font-bold text-slate-400">Patching Lapisan Aspal (Preventif)</h4>
+                                        <p class="text-xs text-slate-500 mt-1">Prediksi Retak Halus: 85% akurasi</p>
+                                    </div>
+                                    <span class="text-[10px] font-black text-slate-400 px-3 py-1 bg-slate-400/10 rounded-full">AGS 2026 (AI Forecast)</span>
+                                </div>
+                            </div>
+
+                            <div class="relative opacity-40">
+                                <div class="absolute -left-[18px] w-3 h-3 rounded-full bg-slate-600"></div>
+                                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                                    <div>
+                                        <h4 class="text-sm font-bold text-slate-600">Resurfacing Lapisan Atas</h4>
+                                        <p class="text-xs text-slate-500 mt-1">Berdasarkan lonjakan beban tonase industri</p>
+                                    </div>
+                                    <span class="text-[10px] font-black text-slate-600 px-3 py-1 bg-slate-600/10 rounded-full">JAN 2027 (AI Forecast)</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- AI Recommendation -->
+                    <div class="glass-card p-8 rounded-[2.5rem] bg-emerald-500/5 border-emerald-500/20">
+                        <div class="w-12 h-12 bg-emerald-500 rounded-2xl flex items-center justify-center text-white mb-6 shadow-xl shadow-emerald-500/20">
+                             <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        </div>
+                        <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-4">Rekomendasi AI Terkini</h3>
+                        <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed mb-6">
+                            "Berdasarkan pola getaran di unit **KT-JKT-002**, aspal di sekitarnya mengalami tekanan berlebih akibat truk ODOL di jam malam. Disarankan penguatan pondasi aspal (*sub-base*) dalam 3 bulan kedepan untuk menghindari lubang."
+                        </p>
+                        <div class="p-4 bg-white dark:bg-slate-900 rounded-2xl border border-emerald-500/30">
+                            <p class="text-[10px] font-bold text-emerald-500 uppercase mb-1">Penghematan Biaya</p>
+                            <p class="text-sm font-black text-slate-900 dark:text-white">Potensi Hemat: Rp 450jt</p>
+                            <p class="text-[10px] text-slate-500 mt-1">Dibandingkan perbaikan reaktif.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Tonnage Chart
+        new Chart(document.getElementById('tonnageChart'), {
+            type: 'line',
+            data: {
+                labels: ['Minggu 1', 'Minggu 2', 'Minggu 3', 'Minggu 4'],
+                datasets: [{
+                    label: 'Accumulated Load (Tons)',
+                    data: [350, 780, 1100, 1450],
+                    borderColor: '#10b981',
+                    borderWidth: 4,
+                    tension: 0.4,
+                    fill: true,
+                    backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                    pointBackgroundColor: '#10b981'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    x: { grid: { display: false }, ticks: { color: '#94a3b8' } },
+                    y: { grid: { color: 'rgba(51, 65, 85, 0.5)' }, ticks: { color: '#94a3b8' } }
+                }
+            }
+        });
+    </script>
+</body>
+</html>
