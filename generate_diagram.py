@@ -33,7 +33,7 @@ def generate_plantuml_url(puml_content):
 
     zlibbed_str = zlib.compress(puml_content.encode('utf-8'))
     compressed_string = zlibbed_str[2:-4]
-    return "http://www.plantuml.com/plantuml/png/" + encode(compressed_string)
+    return "https://www.plantuml.com/plantuml/png/" + encode(compressed_string)
 
 def main():
     puml_path = "assets/system_flow.puml"
