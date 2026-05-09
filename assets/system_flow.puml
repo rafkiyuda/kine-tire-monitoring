@@ -1,0 +1,65 @@
+@startuml
+!theme cerulean-outline
+
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam RoundCorner 20
+
+title KINE-TIRE System Architecture Flow
+
+node "Hardware Layer (Smart Speed Bump)" as HW {
+    [Kinetic Energy Harvester] as Harvester
+    [Weigh-In-Motion (WIM) Sensors] as WIM
+    [Vibration/Strain Sensors] as Vib
+    [Camera (Plate Recognition)] as Cam
+}
+
+node "Edge & Gateway" as Edge {
+    [MCU (ESP32/Edge AI)] as Gateway
+    [Raw Data Filtering] as Filter
+}
+
+cloud "Cloud Infrastructure" as Cloud {
+    database "Time-Series Database" as DB
+    [MQTT Broker / Message Queue] as MQ
+    
+    node "AI Analytics Engine" as AI {
+        [ODOL Detection Model] as ODOL
+        [Road Health Index (RHI) Predictor] as RHI
+        [Energy Yield Optimizer] as Yield
+    }
+}
+
+node "User Interface Layer" as UI {
+    [Monitoring Dashboard] as Dash
+    [Map Status View] as Map
+    [ESG Reports] as Report
+    [AI Predictive Alerts] as Alerts
+}
+
+' Flow Connections
+Harvester --> Gateway : Raw Energy Data
+WIM --> Gateway : Load/Tonnage Data
+Vib --> Gateway : Structural Stress
+Cam --> Gateway : Vehicle Image
+
+Gateway --> Filter
+Filter --> MQ : MQTT (Protobuf/JSON)
+
+MQ --> DB
+DB --> AI
+
+AI --> ODOL : Tonnage Analysis
+AI --> RHI : Lifetime Prediction
+AI --> Yield : Grid Optimization
+
+ODOL --> Alerts : Overload Notification
+RHI --> Alerts : Maintenance Needed
+Yield --> Dash : Energy Stats
+
+AI --> Dash
+Dash --> UI
+Map --> Dash
+Report --> Dash
+
+@enduml
